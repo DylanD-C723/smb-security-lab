@@ -60,7 +60,7 @@ Rules are processed top to bottom; the first match applies.
 
 The firewall log also showed WAN entries matching the default deny rule
 (TCP SA/RA from external port 443). These are late replies to connections
-the stateful firewall had already closed — normal background noise, not an attack.
+the stateful firewall had already closed this is normal background noise, not an attack.
 
 ## Security settings applied
 - Changed the default pfSense admin password
