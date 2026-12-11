@@ -83,10 +83,39 @@ password is entered at run time and is not stored in the script.
 - Using PowerShell to automate account creation
 - Diagnosing a connectivity fault from firewall logs
 
-## Next
-Join the Windows 11 staff machine to the domain, open only the firewall
-ports it needs, and introduce realistic identity weaknesses to find and
-fix later.
-
-
 <img width="1390" height="811" alt="image" src="https://github.com/user-attachments/assets/05ec9499-75f9-4e76-a01d-583b328ed336" />
+
+
+## Domain join and firewall
+WS01 (Windows 11) joined `corp.lab.local`. Users log in with domain
+accounts, authenticated by DC01.
+
+Instead of opening all traffic from staff to servers, the firewall allows
+only the ports a domain login needs, and only to DC01:
+
+| Alias | Ports |
+|---|---|
+| AD_TCP | 53, 88, 135, 389, 445, 464, 636, 3268–3269, 49152–65535 |
+| AD_UDP | 53, 88, 123, 389, 464 |
+
+Trade-off: the dynamic RPC range (49152–65535) is wide. Real environments
+sometimes restrict it on the domain controller.
+
+Staff machines get DC01 as their only DNS server through pfSense's DHCP,
+so they can always find the domain.
+
+<img width="477" height="183" alt="image" src="https://github.com/user-attachments/assets/794025af-2456-4395-be41-cbedd0a6a555" />
+
+<img width="979" height="608" alt="image" src="https://github.com/user-attachments/assets/97fa9f08-713d-4019-8df5-594870749ea6" />
+
+
+## Additional issues and fixes
+
+| Issue | Cause | Fix |
+|---|---|---|
+| DNS timed out from staff machines | DC01 was powered off; the firewall log showed traffic allowed, which pointed to the server | Started DC01; start order is now pfSense → DC01 → WS01 |
+| Domain join: "Access is denied" | PowerShell wasn't running as administrator | Reran it elevated |
+| User accounts created disabled | The initial password failed the domain's complexity rules, so Windows created the accounts without passwords | Reset compliant passwords and enabled the accounts |
+
+
+
